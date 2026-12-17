@@ -1,0 +1,17 @@
+{
+	"folders": [
+		{
+			"path": "../../../final-project"
+		},
+		{
+			"path": "."
+		},
+		{
+			"path": "../node_modules"
+		},
+		{
+			"path": "../public"
+		}
+	],
+	"settings": {}
+}

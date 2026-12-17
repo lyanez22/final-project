@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Unsent Letters</title>
+  <meta name="description" content="Write and read anonymous letters to anyone." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%E2%9C%89%EF%B8%8F%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600&family=Courier+Prime:wght@400;700&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- 1. Intro screen -->
+  <div id="intro" class="intro" role="dialog" aria-labelledby="introTitle">
+    <div class="intro-card">
+      <h1 id="introTitle">Unsent Letters</h1>
+      <p class="intro-lede">Some letters are never sent.</p>
+      <p>Here, you can search for a name, see what strangers have written to it, then write a letter of your own to anyone: an ex, a friend, or anyone else.</p>
+      <p>Every letter is <strong>anonymous</strong>. No accounts, no names but the one on the envelope. Once you drop it in the slot, its in the archive.</p>
+      <button id="enterBtn" class="btn btn-stamp">Start Writing</button>
+    </div>
+  </div>
+
+  <header class="masthead">
+    <h1>Unsent Letters</h1>
+    <p class="tagline">Anonymous letters to anyone, delivered to no one.</p>
+    <button id="aboutBtn" class="link-btn" type="button">What is this?</button>
+  </header>
+
+  <main>
+    <!-- 2. Search bar: To: NAME -->
+    <section class="search-wrap" aria-label="Find or write a letter">
+      <form id="searchForm" class="searchbar" autocomplete="off">
+        <label for="searchInput">To:</label>
+        <input id="searchInput" type="text" maxlength="40" placeholder="type a name&hellip;" />
+        <button id="writeBtn" type="submit" class="btn btn-stamp">Write a letter &rarr;</button>
+      </form>
+      <p id="searchStatus" class="search-status" aria-live="polite"></p>
+    </section>
+
+    <!-- 3. Letter composer (drops down) -->
+    <section id="composer" class="composer" aria-hidden="true">
+      <div class="composer-inner">
+        <form id="letterForm" class="letter paper-parchment" novalidate>
+          <div class="field">
+            <label for="toInput">To:</label>
+            <input id="toInput" name="to" type="text" maxlength="40" required placeholder="name" />
+          </div>
+          <div class="rule"></div>
+          <div class="field">
+            <label for="subjectInput">Subject:</label>
+            <input id="subjectInput" name="subject" type="text" maxlength="80" required placeholder="what is this about?" />
+          </div>
+          <div class="rule"></div>
+          <textarea id="bodyInput" name="body" maxlength="2000" required placeholder="Dear&hellip;"></textarea>
+          <p class="counter"><span id="bodyCount">0</span> / 2000</p>
+          <div class="rule"></div>
+          <fieldset class="designs">
+            <legend>Choose your letter style</legend>
+            <label class="swatch">
+              <input type="radio" name="design" value="parchment" checked />
+              <span class="swatch-box paper-parchment"></span>
+              <span class="swatch-name">Plain</span>
+            </label>
+            <label class="swatch">
+              <input type="radio" name="design" value="airmail" />
+              <span class="swatch-box paper-airmail"></span>
+              <span class="swatch-name">Crimison</span>
+            </label>
+            <label class="swatch">
+              <input type="radio" name="design" value="blush" />
+              <span class="swatch-box paper-blush"></span>
+              <span class="swatch-name">Coquette</span>
+            </label>
+          </fieldset>
+          <div class="rule"></div>
+          <p id="formError" class="form-error" role="alert"></p>
+          <div class="actions">
+            <button type="button" id="discardBtn" class="btn btn-ghost">Discard</button>
+            <button type="submit" id="doneBtn" class="btn btn-stamp">Done</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- 4. The archive -->
+    <section class="archive" aria-labelledby="archiveTitle">
+      <div class="archive-head">
+        <h2 id="archiveTitle">Recently delivered</h2>
+        <div class="filters">
+          <div class="chips" role="group" aria-label="Filter by stationery">
+            <button class="chip is-active" data-design="all">All</button>
+            <button class="chip" data-design="parchment">Plain</button>
+            <button class="chip" data-design="airmail">Crimison</button>
+            <button class="chip" data-design="blush">Coquette</button>
+          </div>
+          <label class="sort">
+            <span>Sort</span>
+            <select id="sortSelect">
+              <option value="newest">Newest first</option>
+              <option value="oldest">Oldest first</option>
+            </select>
+          </label>
+        </div>
+      </div>
+      <div id="gallery" class="gallery" aria-live="polite"></div>
+      <p id="emptyState" class="empty" hidden></p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>© 2026 Unsent Letters</p>
+  </footer>
+
+  <!-- Stage for the fold-and-send animation -->
+  <div id="stage" class="stage" hidden aria-hidden="true"></div>
+
+  <!-- Reading a single letter -->
+  <dialog id="letterModal" class="modal">
+    <article id="letterView" class="letter letter-view paper-parchment">
+      <button id="closeModal" class="close" aria-label="Close letter">&times;</button>
+      <p class="postmarked" id="viewDate"></p>
+      <p class="view-line"><span class="view-label">To:</span> <span id="viewTo"></span></p>
+      <div class="rule"></div>
+      <p class="view-line"><span class="view-label">Subject:</span> <span id="viewSubject"></span></p>
+      <div class="rule"></div>
+      <p id="viewBody" class="view-body"></p>
+      <p class="signoff">&mdash; anonymous</p>
+    </article>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
